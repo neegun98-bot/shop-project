@@ -1,0 +1,82 @@
+{% extends 'products/base.html' %}
+
+{% block title %}Все товары{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>🛍️ Все товары</h1>
+        <a href="{% url 'products:product_create' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Добавить товар
+        </a>
+    </div>
+
+    <div class="card p-3 mb-4">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Категория</label>
+                <select name="category" class="form-select">
+                    <option value="">Все категории</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if category_id == cat.id|stringformat:"s" %}selected{% endif %}>
+                            {{ cat.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary">Применить</button>
+                <a href="{% url 'products:product_list' %}" class="btn btn-secondary">Сбросить</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        {% for product in products %}
+            <div class="col-md-4">
+                <div class="card h-100">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="card-img-top product-image" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="card-img-top product-image bg-light d-flex align-items-center justify-content-center">
+                            <span class="text-muted">📷 Нет фото</span>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text text-muted small">{{ product.description|truncatechars:60 }}</p>
+                        <p class="price">{{ product.price }} ₽</p>
+                        <p class="card-text"><small class="text-muted">{{ product.category.name }}</small></p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 d-flex justify-content-between align-items-center">
+                        <a href="{% url 'products:product_detail' product.id %}" class="btn btn-sm btn-primary">Подробнее</a>
+                        {% if user.is_authenticated %}
+                            <button class="btn btn-sm btn-success">🛒 Добавить в корзину</button>
+                        {% else %}
+                            <span class="cart-muted">🔒 Авторизуйтесь</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">📭 Товаров не найдено</div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if products.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if products.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page=1{% if category_id %}&category={{ category_id }}{% endif %}">Первая</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}{% if category_id %}&category={{ category_id }}{% endif %}">«</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">{{ products.number }} / {{ products.paginator.num_pages }}</span></li>
+                {% if products.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}{% if category_id %}&category={{ category_id }}{% endif %}">»</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ products.paginator.num_pages }}{% if category_id %}&category={{ category_id }}{% endif %}">Последняя</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% endblock %}

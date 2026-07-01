@@ -1,0 +1,34 @@
+{% extends 'products/base.html' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" class="img-fluid rounded" alt="{{ product.name }}">
+        {% else %}
+            <div class="bg-light rounded p-5 text-center">
+                <span class="text-muted" style="font-size: 64px;">📷</span>
+                <p class="text-muted">Нет изображения</p>
+            </div>
+        {% endif %}
+    </div>
+    <div class="col-md-6">
+        <h1>{{ product.name }}</h1>
+        <p class="price">{{ product.price }} ₽</p>
+        <p><strong>Категория:</strong> {{ product.category.name }}</p>
+        <p><strong>Описание:</strong></p>
+        <p>{{ product.description|linebreaks }}</p>
+        <p><small class="text-muted">Добавлен: {{ product.created_at|date:"d.m.Y H:i" }}</small></p>
+        <div class="mt-4">
+            {% if user.is_authenticated %}
+                <button class="btn btn-success btn-lg">🛒 Добавить в корзину</button>
+            {% else %}
+                <div class="alert alert-warning">🔒 <a href="{% url 'accounts:login' %}">Авторизуйтесь</a> для добавления в корзину</div>
+            {% endif %}
+            <a href="{% url 'products:product_list' %}" class="btn btn-secondary btn-lg">← Назад</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
